@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: support-ticket-api
+  profiles:
+    default: h2
+  jpa:
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+server:
+  port: ${PORT:8080}
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{correlationId:-no-correlation}] %logger{36} - %msg%n"
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+  info:
+    env:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+app:
+  security:
+    jwt:
+      expiration-minutes: 240
+  storage:
+    provider: FILESYSTEM
+    attachments-root: ./storage/attachments
+    bucket:
+    region: us-east-1
+    endpoint:
+    access-key:
+    secret-key:
+    path-style-access: false
+  sla:
+    low-hours: 48
+    medium-hours: 24
+    high-hours: 8
+    critical-hours: 4
+  demo:
+    seed-enabled: false

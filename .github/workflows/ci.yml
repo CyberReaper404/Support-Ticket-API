@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: Build and Test (H2)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run unit and integration tests with H2
+        run: mvn -B test
+
+  mysql-integration:
+    name: MySQL Integration
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: support_ticket_db
+          MYSQL_USER: support
+          MYSQL_PASSWORD: support
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -usupport -psupport"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run MySQL integration test
+        env:
+          APP_SECURITY_JWT_SECRET: ci-mysql-jwt-secret
+          MYSQL_IT_ENABLED: "true"
+          MYSQL_TEST_URL: jdbc:mysql://127.0.0.1:3306/support_ticket_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+          MYSQL_TEST_USERNAME: support
+          MYSQL_TEST_PASSWORD: support
+        run: mvn -B -Dtest=MySqlIntegrationTest test

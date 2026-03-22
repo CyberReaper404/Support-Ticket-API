@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/support_ticket_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${MYSQL_USERNAME:support}
+    password: ${MYSQL_PASSWORD:support}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: ${APP_SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: ${APP_SHOW_SQL:false}
+  flyway:
+    locations: classpath:db/migration/mysql
+
+app:
+  security:
+    jwt:
+      secret: ${APP_SECURITY_JWT_SECRET}
+  demo:
+    seed-enabled: ${APP_DEMO_SEED_ENABLED:false}

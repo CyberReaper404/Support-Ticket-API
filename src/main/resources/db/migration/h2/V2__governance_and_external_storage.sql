@@ -1,0 +1,4 @@
+alter table app_users add column last_login_at timestamp;
+
+alter table ticket_attachments add column storage_provider varchar(30) default 'FILESYSTEM' not null;
+alter table ticket_attachments add column storage_bucket varchar(160);

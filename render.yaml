@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: support-ticket-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: mysql
+      - key: APP_DEMO_SEED_ENABLED
+        value: "false"
+      - key: APP_SECURITY_JWT_SECRET
+        sync: false
+      - key: MYSQL_URL
+        sync: false
+      - key: MYSQL_USERNAME
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: APP_STORAGE_PROVIDER
+        value: S3
+      - key: APP_STORAGE_BUCKET
+        sync: false
+      - key: APP_STORAGE_REGION
+        sync: false
+      - key: APP_STORAGE_ACCESS_KEY
+        sync: false
+      - key: APP_STORAGE_SECRET_KEY
+        sync: false
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xms256m -Xmx512m
